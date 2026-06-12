@@ -1,6 +1,7 @@
 from . import __version__
 from .entry import Entry
 from .exceptions import InvalidHeaderError
+from os.path import getsize
 from pathlib import Path
 from typing import Optional, Self
 
@@ -25,18 +26,15 @@ class Database:
       raise StopIteration
 
 
-  def _read(self, byte_count: int = 1, *, offset: Optional[int] = None) -> bytes:
+  def _read(self, byte_count: int = 1, *, offset: Optional[int] = 9) -> bytes:
     if not isinstance(byte_count, int):
       raise TypeError(f"byte_count: Must be an instance of {int}; not {byte_count.__class__}")
     if byte_count < 1:
       raise ValueError("byte_count: Must be greater than or equal to 1")
-    if offset is not None:
-      if not isinstance(offset, int):
-        raise TypeError(f"offset: Must be an instance of {int}; not {offset.__class__}")
-      if offset < 0:
-        raise ValueError("offset: Must be greater than or equal to 0")
-    else:
-      offset: int = 9 + self.index_offset
+    if not isinstance(offset, int):
+      raise TypeError(f"offset: Must be an instance of {int}; not {offset.__class__}")
+    if offset < 0:
+      raise ValueError("offset: Must be greater than or equal to 0")
     with open(self.path, "rb") as file:
       file.seek(offset)
       return file.read(byte_count)
@@ -63,6 +61,11 @@ class Database:
 
 
   @property
+  def entry_count(self) -> int:
+    return (self.size - self.index_offset) // 12
+
+
+  @property
   def index_offset(self) -> int:
     return int.from_bytes(self._read(4, offset = 5))
 
@@ -75,3 +78,8 @@ class Database:
   @property
   def path(self) -> Path:
     return self.__path
+
+
+  @property
+  def size(self) -> int:
+    return getsize(self.path)

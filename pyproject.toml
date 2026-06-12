@@ -1,4 +1,4 @@
 [project]
 name = "jdb.py"
-version = "26.0.2"
+version = "26.0.3"
 dependencies = []
