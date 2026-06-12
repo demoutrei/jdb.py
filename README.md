@@ -1,5 +1,5 @@
 # jdb.py
-Python implementation of JDB
+Python implementation of [13eckdev's JDB Specification](<https://codeberg.org/13eckdev/jdb-spec/src/branch/main>)
 
 ## Usage
 
