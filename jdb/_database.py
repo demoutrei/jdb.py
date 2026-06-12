@@ -36,7 +36,7 @@ class Database:
       if offset < 0:
         raise ValueError("offset: Must be greater than or equal to 0")
     else:
-      offset: int = 6 + self.index_offset
+      offset: int = 9 + self.index_offset
     with open(self.path, "rb") as file:
       file.seek(offset)
       return file.read(byte_count)
@@ -45,7 +45,7 @@ class Database:
   def _setup(self) -> None:
     if not self.path.exists():
       self.path.touch()
-      self.path.write_bytes(b"%b%b" % ("JDBA2".encode("utf-8"), b"\x00"))
+      self.path.write_bytes(b"%b%b" % ("JDBA2".encode("utf-8"), b"\x00\x00\x00\x00"))
 
 
   def _validate(self) -> None:
@@ -56,9 +56,6 @@ class Database:
     if self.magic != "JDBA2":
       raise InvalidHeaderError("Invalid 'magic' field")
       exit()
-    if self.index_offset != int.from_bytes(b"\x00"):
-      raise InvalidHeaderError("Invalid 'index_offset' field")
-      exit()
 
 
   def drop(self) -> None:
@@ -67,7 +64,7 @@ class Database:
 
   @property
   def index_offset(self) -> int:
-    return int.from_bytes(self._read(4, offset = int.from_bytes(b"\x05")))
+    return int.from_bytes(self._read(4, offset = 5))
 
 
   @property
