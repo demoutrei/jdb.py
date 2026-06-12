@@ -1,2 +1,2 @@
 # jdb.py
-Python implementation of JsonDB
+Python implementation of JDB
